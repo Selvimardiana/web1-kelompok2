@@ -1,10 +1,13 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Admin - Laboratorium Komputer Prodi</title>
     <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+
+    <link rel="stylesheet" href="../assets/bootstrap/css/bootstrap.min.css">
 
     <style>
         * {
@@ -22,7 +25,7 @@
         header {
             background: #123b63;
             color: white;
-            padding: 22px 30px;
+            padding: 18px 30px;
         }
 
         .navbar {
@@ -33,6 +36,12 @@
             gap: 12px;
         }
 
+        .navbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
         .navbar-brand {
             color: white;
             text-decoration: none;
@@ -40,6 +49,7 @@
             font-weight: bold;
         }
 
+        .btn-sidebar,
         .navbar-toggler {
             background: transparent;
             color: white;
@@ -47,6 +57,7 @@
             border-radius: 6px;
             padding: 6px 12px;
             cursor: pointer;
+            font-size: 14px;
         }
 
         .navbar-collapse {
@@ -60,6 +71,8 @@
             display: flex;
             align-items: center;
             gap: 16px;
+            margin-bottom: 0;
+            padding-left: 0;
         }
 
         .nav-link {
@@ -103,10 +116,11 @@
             box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
             padding: 6px 0;
             list-style: none;
-            z-index: 10;
+            z-index: 100;
         }
 
-        .dropdown.open .dropdown-menu {
+        .dropdown.open .dropdown-menu,
+        .dropdown-menu.show {
             display: block;
         }
 
@@ -122,8 +136,97 @@
             background: #f1f5f9;
         }
 
+        .dropdown-item.active {
+            background: #123b63;
+            color: #ffffff;
+            font-weight: bold;
+        }
+
+        .layout-wrapper {
+            display: flex;
+            min-height: calc(100vh - 70px);
+        }
+
+        .offcanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 250px;
+            height: 100vh;
+            background: #ffffff;
+            border-right: 1px solid #cbd5e1;
+            transform: translateX(-100%);
+            transition: transform 0.25s ease;
+            z-index: 1050;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .offcanvas.show {
+            transform: translateX(0);
+        }
+
+        .offcanvas-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 20px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .offcanvas-title {
+            font-size: 16px;
+            color: #123b63;
+            margin-bottom: 0;
+        }
+
+        .btn-close {
+            background: transparent;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #475569;
+        }
+
+        .offcanvas-body {
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+            gap: 6px;
+        }
+
+        .list-group-item {
+            display: block;
+            padding: 12px 16px;
+            border-radius: 8px;
+            color: #1e293b;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 15px;
+            border: none;
+        }
+
+        .list-group-item:hover {
+            background: #f1f5f9;
+        }
+
+        .list-group-item.active {
+            background: #123b63;
+            color: #ffffff;
+            font-weight: bold;
+        }
+
+        .offcanvas-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            z-index: 1040;
+        }
+
         .container {
+            flex: 1;
             padding: 30px;
+            max-width: 100%;
         }
 
         h1 {
@@ -142,7 +245,8 @@
             background: white;
             padding: 25px;
             border-radius: 10px;
-            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            border: none;
         }
 
         .card h3 {
@@ -155,6 +259,7 @@
             font-size: 30px;
             font-weight: bold;
             color: #123b63;
+            margin-bottom: 0;
         }
 
         .section {
@@ -174,9 +279,29 @@
             border-bottom: 1px solid #ddd;
         }
 
+        .list-item p {
+            margin-bottom: 4px;
+        }
+
         .status {
             color: #16834a;
             font-weight: bold;
+        }
+
+        @media (min-width: 992px) {
+            .offcanvas-lg {
+                position: static;
+                height: auto;
+                transform: none;
+                z-index: auto;
+                flex-shrink: 0;
+            }
+
+            .btn-close,
+            .d-lg-none,
+            .navbar-toggler {
+                display: none;
+            }
         }
 
         @media (max-width: 991px) {
@@ -215,14 +340,23 @@
 
     <header>
         <nav class="navbar navbar-expand-lg" aria-label="Navigasi dashboard">
-            <a class="navbar-brand fw-semibold" href="index.html">Dashboard Admin Laboratorium Komputer Prodi</a>
+            <div class="navbar-left">
+                <button class="btn-sidebar d-lg-none" type="button" id="sidebarToggler" data-bs-toggle="offcanvas"
+                    data-bs-target="#sidebarAdmin" aria-controls="sidebarAdmin" aria-expanded="false"
+                    aria-label="Buka menu samping">
+                    Menu
+                </button>
+                <a class="navbar-brand fw-semibold" href="index.html">Dashboard Admin Laboratorium Komputer Prodi</a>
+            </div>
 
-            <button class="navbar-toggler" type="button" id="navbarToggler" aria-controls="navbarAdmin" aria-expanded="false" aria-label="Toggle navigasi">
+            <button class="navbar-toggler" type="button" id="navbarToggler" data-bs-toggle="collapse"
+                data-bs-target="#navbarAdmin" aria-controls="navbarAdmin" aria-expanded="false"
+                aria-label="Toggle navigasi">
                 ☰
             </button>
 
             <div class="collapse navbar-collapse" id="navbarAdmin">
-                <ul class="navbar-nav">
+                <ul class="navbar-nav ms-auto">
                     <li class="nav-item">
                         <a class="nav-link" href="#">
                             Notifikasi
@@ -230,12 +364,12 @@
                         </a>
                     </li>
                     <li class="nav-item dropdown" id="accountDropdown">
-                        <button class="dropdown-toggle" type="button" aria-expanded="false">
+                        <button class="dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                             Admin ▾
                         </button>
-                        <ul class="dropdown-menu">
+                        <ul class="dropdown-menu dropdown-menu-end">
                             <li><a class="dropdown-item" href="../index.html">Kembali ke Beranda</a></li>
-                            <li><a class="dropdown-item" href="index.html">Ringkasan</a></li>
+                            <li><a class="dropdown-item active" aria-current="page" href="index.html">Ringkasan</a></li>
                         </ul>
                     </li>
                 </ul>
@@ -243,94 +377,130 @@
         </nav>
     </header>
 
-<aside class="offcanvas offcanvas-lg offcanvas-start" tabindex="-1" id="sidebarAdmin" aria-label="Navigasi samping admin">
-        <div class="offcanvas-header">
-            <h2 class="offcanvas-title fs-6">Menu Admin</h2>
-            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Tutup"></button>
-        </div>
-        <nav class="offcanvas-body list-group list-group-flush">
-            <a href="index.html" class="list-group-item list-group-item-action active" aria-current="page">Ringkasan</a>
-            <a href="data.html" class="list-group-item list-group-item-action">Data</a>
-            <a href="laporan.html" class="list-group-item list-group-item-action">Laporan</a>
-        </nav>
-</aside>
-    
-    <main class="container">
+    <div class="layout-wrapper">
+        <aside class="offcanvas offcanvas-lg offcanvas-start" tabindex="-1" id="sidebarAdmin"
+            aria-label="Navigasi samping admin">
+            <div class="offcanvas-header">
+                <h2 class="offcanvas-title fs-6">Menu Admin</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Tutup">×</button>
+            </div>
+            <nav class="offcanvas-body list-group list-group-flush" aria-label="Navigasi samping admin">
+                <a href="index.html" class="list-group-item list-group-item-action active"
+                    aria-current="page">Ringkasan</a>
+                <a href="peminjaman.html" class="list-group-item list-group-item-action">Peminjaman</a>
+                <a href="profil.html" class="list-group-item list-group-item-action">Profil</a>
+            </nav>
+        </aside>
 
-        <h1>Ringkasan Dashboard</h1>
-        <p>Selamat datang di halaman administrasi laboratorium komputer prodi.</p>
+        <main class="container">
 
-        <div class="dashboard-cards">
+            <h1>Ringkasan Dashboard</h1>
+            <p>Selamat datang di halaman administrasi laboratorium komputer prodi.</p>
 
-            <div class="card">
-                <h3>Jumlah Komputer</h3>
-                <p>40</p>
+            <div class="dashboard-cards">
+
+                <div class="card">
+                    <h3>Jumlah Komputer</h3>
+                    <p>40</p>
+                </div>
+
+                <div class="card">
+                    <h3>Komputer Dipakai</h3>
+                    <p>25</p>
+                </div>
+
+                <div class="card">
+                    <h3>Alat Dipinjam</h3>
+                    <p>8</p>
+                </div>
+
+                <div class="card">
+                    <h3>Pengembalian Terlambat</h3>
+                    <p>3</p>
+                </div>
+
             </div>
 
-            <div class="card">
-                <h3>Komputer Dipakai</h3>
-                <p>25</p>
-            </div>
+            <section class="section">
+                <h2>Peminjaman Terbaru</h2>
 
-            <div class="card">
-                <h3>Alat Dipinjam</h3>
-                <p>8</p>
-            </div>
+                <div class="list-item">
+                    <strong>Andi Saputra</strong>
+                    <p>Meminjam Laptop - 22 Desember 2026</p>
+                    <span class="status">Dipinjam</span>
+                </div>
 
-            <div class="card">
-                <h3>Pengembalian Terlambat</h3>
-                <p>3</p>
-            </div>
+                <div class="list-item">
+                    <strong>Siti Rahma</strong>
+                    <p>Meminjam Proyektor - 21 Desember 2026</p>
+                    <span class="status">Dipinjam</span>
+                </div>
 
-        </div>
+                <div class="list-item">
+                    <strong>Budi Santoso</strong>
+                    <p>Meminjam Keyboard - 20 Desember 2026</p>
+                    <span class="status">Dikembalikan</span>
+                </div>
 
-        <section class="section">
-            <h2>Peminjaman Terbaru</h2>
+            </section>
 
-            <div class="list-item">
-                <strong>Andi Saputra</strong>
-                <p>Meminjam Laptop - 22 Desember 2026</p>
-                <span class="status">Dipinjam</span>
-            </div>
+        </main>
+    </div>
 
-            <div class="list-item">
-                <strong>Siti Rahma</strong>
-                <p>Meminjam Proyektor - 21 Desember 2026</p>
-                <span class="status">Dipinjam</span>
-            </div>
-
-            <div class="list-item">
-                <strong>Budi Santoso</strong>
-                <p>Meminjam Keyboard - 20 Desember 2026</p>
-                <span class="status">Dikembalikan</span>
-            </div>
-
-        </section>
-
-    </main>
+    <script src="../assets/bootstrap/js/bootstrap.bundle.min.js"></script>
 
     <script>
-        const toggler = document.getElementById('navbarToggler');
-        const collapse = document.getElementById('navbarAdmin');
-        const dropdown = document.getElementById('accountDropdown');
-        const dropdownBtn = dropdown.querySelector('.dropdown-toggle');
+        if (typeof bootstrap === 'undefined') {
+            const toggler = document.getElementById('navbarToggler');
+            const collapse = document.getElementById('navbarAdmin');
+            const dropdown = document.getElementById('accountDropdown');
+            const dropdownBtn = dropdown.querySelector('.dropdown-toggle');
 
-        toggler.addEventListener('click', () => {
-            const isOpen = collapse.classList.toggle('show');
-            toggler.setAttribute('aria-expanded', String(isOpen));
-        });
+            toggler.addEventListener('click', () => {
+                const isOpen = collapse.classList.toggle('show');
+                toggler.setAttribute('aria-expanded', String(isOpen));
+            });
 
-        dropdownBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const isOpen = dropdown.classList.toggle('open');
-            dropdownBtn.setAttribute('aria-expanded', String(isOpen));
-        });
+            dropdownBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const isOpen = dropdown.classList.toggle('open');
+                dropdownBtn.setAttribute('aria-expanded', String(isOpen));
+            });
 
-        document.addEventListener('click', () => {
-            dropdown.classList.remove('open');
-            dropdownBtn.setAttribute('aria-expanded', 'false');
-        });
+            document.addEventListener('click', () => {
+                dropdown.classList.remove('open');
+                dropdownBtn.setAttribute('aria-expanded', 'false');
+            });
+
+            
+            const sidebar = document.getElementById('sidebarAdmin');
+            const sidebarBtn = document.getElementById('sidebarToggler');
+            const closeSidebarBtn = sidebar.querySelector('.btn-close');
+            let backdrop = null;
+
+            function openSidebar() {
+                sidebar.classList.add('show');
+                backdrop = document.createElement('div');
+                backdrop.className = 'offcanvas-backdrop';
+                backdrop.addEventListener('click', closeSidebar);
+                document.body.appendChild(backdrop);
+                sidebarBtn.setAttribute('aria-expanded', 'true');
+            }
+
+            function closeSidebar() {
+                sidebar.classList.remove('show');
+                if (backdrop) {
+                    backdrop.remove();
+                    backdrop = null;
+                }
+                sidebarBtn.setAttribute('aria-expanded', 'false');
+            }
+
+            sidebarBtn.addEventListener('click', openSidebar);
+            closeSidebarBtn.addEventListener('click', closeSidebar);
+        }
     </script>
 
 </body>
+
 </html>
