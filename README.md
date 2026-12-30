@@ -22,3 +22,5 @@ Website Laboratorium Komputer Prodi merupakan website yang menyediakan informasi
 Website ini dibuat sebagai tugas kelompok.
 Bagian A: Selvi Mardiana – Beranda dan Dashboard Admin.
 Bagian B: Adha Sayyidul Anhar - tentang dan laporan
+Bagian C: Muhammad Alzazuli - Fasilitas dan Data Peminjaman
+Bagian D: Fajar - Kontak
